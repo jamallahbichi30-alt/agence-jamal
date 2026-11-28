@@ -86,3 +86,28 @@ dialog h2{margin-top:0;padding-bottom:12px;border-bottom:1px solid var(--bd)}
 @media (forced-colors:active){
   .btn,.tag,.dash-stat{border:1px solid CanvasText}
 }
+
+/* ---------- 10. Fiches avec beaucoup d'actions (bien, client, facture…) ----------
+   Les boutons secondaires se rangent en grille régulière (3 par ligne, 2 sur mobile),
+   puis « Annuler » et « Enregistrer » occupent chacun la moitié de la dernière ligne. */
+@supports selector(:has(*)){
+  dialog .row:has(> :nth-child(5)){display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+  dialog .row:has(> :nth-child(5)) > .btn{grid-column:span 2;width:100%;justify-content:center;text-align:center;padding-inline:8px;white-space:normal;line-height:1.25}
+  dialog .row:has(> :nth-child(5)) > .btn:nth-last-child(-n+2){grid-column:span 3;margin-top:6px}
+  dialog .row:has(> :nth-child(5)) > .btn.del{background:transparent;border-color:transparent;color:var(--bad)}
+  dialog .row:has(> :nth-child(5)) > .btn.del:hover{background:var(--bad-bg)}
+}
+@media (max-width:640px){
+  @supports selector(:has(*)){
+    dialog[open] .row:has(> :nth-child(5)) > .btn{grid-column:span 3}
+  }
+}
+
+/* ---------- 11. Sélecteur de fichiers (voir fichiers.js) ---------- */
+.file-native{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);border:0;opacity:0}
+.file-pick{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-top:8px;padding:8px;
+  border:1px dashed var(--bd);border-radius:var(--r-sm);background:var(--sf2);cursor:pointer}
+.file-pick-btn{font-weight:600;padding:8px 14px;border-radius:9px;background:var(--ac);color:var(--on);white-space:nowrap;transition:background .15s}
+.file-pick:hover .file-pick-btn{background:color-mix(in srgb,var(--ac) 86%,#fff)}
+.file-pick-status{color:var(--mu);font-size:var(--fs-sm,14px)}
+.file-native:focus-visible + .file-pick{outline:2px solid var(--gold);outline-offset:2px}
