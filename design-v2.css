@@ -131,3 +131,7 @@ dialog h2{margin-top:0;padding-bottom:12px;border-bottom:1px solid var(--bd)}
 .owner-bien:hover{border-color:var(--gold)}
 .owner-bien b{font-weight:600}
 .owner-bien span{font-size:var(--fs-sm,14px);color:var(--mu)}
+
+/* ---------- 13. Liste des fichiers d'une fiche : noms alignés, un seul style ---------- */
+#fl .btn.sec{justify-content:flex-start;text-align:start!important;white-space:normal;line-height:1.3;min-height:0;padding:8px 12px}
+#fl .btn.del{flex:none;width:40px;min-height:40px;padding:0;justify-content:center}

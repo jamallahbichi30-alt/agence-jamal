@@ -337,10 +337,15 @@ async function delFile(r,f){
  let remote=true,msg='';
  if(C.token&&C.repo){
   try{
-   const m=await ghGet(f.p);
-   if(m.status===404){/* déjà absent de GitHub */}
-   else if(m.ok){const j=await m.json();const d=await fetch(api2(f.p),{method:'DELETE',headers:hd(),body:JSON.stringify({message:'Suppression',sha:j.sha})});if(!d.ok){remote=false;msg='erreur '+d.status}}
-   else{remote=false;msg='erreur '+m.status}
+   /* On retrouve l'identifiant (sha) du fichier dans la liste de son dossier : plus fiable que de lire
+      le fichier lui-même (qui pouvait renvoyer l'image brute au lieu des informations attendues). */
+   const dir=f.p.slice(0,f.p.lastIndexOf('/'));
+   const L=await fetch(api2(dir),{headers:hd(),cache:'no-store'});
+   let sha='';
+   if(L.status===404){/* dossier absent : déjà supprimé */}
+   else if(L.ok){const arr=await L.json();const it=(Array.isArray(arr)?arr:[]).find(x=>x.path===f.p);if(it)sha=it.sha}
+   else{remote=false;msg='erreur '+L.status}
+   if(sha){const d=await fetch(api2(f.p),{method:'DELETE',headers:hd(),body:JSON.stringify({message:'Suppression',sha})});if(!d.ok){remote=false;msg='erreur '+d.status}}
   }catch(e){remote=false;msg=(e&&e.message)||'pas de connexion'}
  }
  if(!remote&&!confirm('Le fichier n\u2019a pas pu être supprimé sur GitHub ('+msg+').\nLe retirer quand même de la fiche ?'))return;
