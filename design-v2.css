@@ -122,3 +122,12 @@ dialog h2{margin-top:0;padding-bottom:12px;border-bottom:1px solid var(--bd)}
 .file-native:focus-visible + .file-pick{outline:2px solid var(--gold);outline-offset:2px}
 @media (hover:none){.file-pick-title,.file-pick-or{display:none}}  /* sur téléphone : pas de glisser-déposer, on garde le bouton */
 @media (prefers-reduced-motion:reduce){.file-pick,.file-pick-btn{transition:none}}
+
+/* ---------- 12. Biens d'un propriétaire (voir proprietaire.js) ---------- */
+.owner-biens{margin:14px 0;padding:12px;border:1px solid var(--bd);border-radius:var(--r);background:var(--sf2)}
+.owner-biens-title{font-family:var(--font-titre,inherit);font-weight:700;font-size:15px;margin:0 0 8px}
+.owner-bien{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin:6px 0 0;padding:10px 12px;
+  border:1px solid var(--bd);border-radius:var(--r-sm);background:var(--sf);color:var(--tx);text-align:start;cursor:pointer;font:inherit}
+.owner-bien:hover{border-color:var(--gold)}
+.owner-bien b{font-weight:600}
+.owner-bien span{font-size:var(--fs-sm,14px);color:var(--mu)}

@@ -70,6 +70,7 @@ html[dir="rtl"] #dd table th,html[dir="rtl"] #dd table td{text-align:right!impor
 <link rel="stylesheet" href="design-v2.css">
 <link rel="stylesheet" href="typo.css">
 <script src="fichiers.js" defer></script>
+<script src="proprietaire.js" defer></script>
 </head>
 <body>
 <header>
@@ -330,7 +331,20 @@ const nm=f.name.replace(/[^\w.\-]+/g,'_'),p=`fichiers/${r.id}/${Date.now()}-${nm
 try{const res=await fetch(api2(p),{method:'PUT',headers:hd(),body:JSON.stringify({message:'Fichier '+nm,content:toB64(await b.arrayBuffer())})});
 if(!res.ok){status('Erreur fichier : '+res.status);return}
 (r.files=r.files||[]).push({n:f.name,p,t:b.type||f.type||''});save();status('Fichier ajouté')}catch(e){status('Erreur : '+e.message)}}
-async function delFile(r,f){try{const m=await ghGet(f.p);if(m.ok){const j=await m.json();await fetch(api2(f.p),{method:'DELETE',headers:hd(),body:JSON.stringify({message:'Suppression',sha:j.sha})})}r.files=r.files.filter(x=>x!==f);save()}catch(e){status('Erreur : '+e.message)}}
+async function delFile(r,f){
+ /* Supprime le fichier sur GitHub, puis le retire de la fiche. Si GitHub refuse (réseau, jeton), on le dit
+    clairement et on propose de retirer quand même le fichier de la fiche. */
+ let remote=true,msg='';
+ if(C.token&&C.repo){
+  try{
+   const m=await ghGet(f.p);
+   if(m.status===404){/* déjà absent de GitHub */}
+   else if(m.ok){const j=await m.json();const d=await fetch(api2(f.p),{method:'DELETE',headers:hd(),body:JSON.stringify({message:'Suppression',sha:j.sha})});if(!d.ok){remote=false;msg='erreur '+d.status}}
+   else{remote=false;msg='erreur '+m.status}
+  }catch(e){remote=false;msg=(e&&e.message)||'pas de connexion'}
+ }
+ if(!remote&&!confirm('Le fichier n\u2019a pas pu être supprimé sur GitHub ('+msg+').\nLe retirer quand même de la fiche ?'))return;
+ r.files=(r.files||[]).filter(x=>x!==f);save();status(remote?'Fichier supprimé':'Fichier retiré de la fiche')}
 async function openF(f){status('Chargement…');const r=await ghGet(f.p,1);if(!r.ok){status('Erreur '+r.status);return}
 const t=f.t||'',u=URL.createObjectURL(new Blob([await r.arrayBuffer()],{type:t||'application/octet-stream'}));status('');
 $('#vb').innerHTML=t.startsWith('image/')?`<img src="${u}" style="max-width:100%">`:t.startsWith('video/')?`<video src="${u}" controls playsinline style="max-width:100%"></video>`:t==='application/pdf'?`<iframe src="${u}" style="width:100%;height:60vh;border:0"></iframe>`:`<p>${userText(f.n)}</p>`;
